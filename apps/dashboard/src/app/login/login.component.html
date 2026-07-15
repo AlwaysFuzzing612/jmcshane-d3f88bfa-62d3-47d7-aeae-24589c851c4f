@@ -1,0 +1,71 @@
+<div class="min-h-screen flex items-center justify-center px-4">
+  <div class="surface rounded-2xl w-full max-w-md p-8">
+    <div class="mb-6">
+      <h1 class="text-2xl font-semibold tracking-tight">TaskHive</h1>
+      <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+        Sign in to your workspace
+      </p>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4" novalidate>
+      <div>
+        <label for="email" class="block text-sm font-medium mb-1">Email</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          autocomplete="username"
+          class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500"
+          [class.border-red-500]="
+            form.controls.email.touched && form.controls.email.invalid
+          "
+        />
+      </div>
+
+      <div>
+        <label for="password" class="block text-sm font-medium mb-1"
+          >Password</label
+        >
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          autocomplete="current-password"
+          class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500"
+          [class.border-red-500]="
+            form.controls.password.touched && form.controls.password.invalid
+          "
+        />
+      </div>
+
+      @if (error()) {
+        <p class="text-sm text-red-600" role="alert">{{ error() }}</p>
+      }
+
+      <button
+        type="submit"
+        [disabled]="submitting()"
+        class="w-full rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white font-medium py-2 transition"
+      >
+        {{ submitting() ? 'Signing in…' : 'Sign in' }}
+      </button>
+    </form>
+
+    <div class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800">
+      <p class="text-xs uppercase tracking-wide text-slate-400 mb-2">
+        Demo accounts (password Demo123!)
+      </p>
+      <div class="flex flex-wrap gap-2">
+        @for (account of demoAccounts; track account.email) {
+          <button
+            type="button"
+            (click)="fillDemo(account.email)"
+            class="text-xs rounded-full border border-slate-300 dark:border-slate-700 px-3 py-1 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+          >
+            {{ account.label }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+</div>

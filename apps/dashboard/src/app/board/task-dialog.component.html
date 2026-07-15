@@ -1,0 +1,87 @@
+<div
+  class="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/50 px-4"
+>
+  <div class="surface rounded-2xl w-full max-w-lg p-6" role="dialog" aria-modal="true">
+    <h2 class="text-lg font-semibold mb-4">
+      {{ isEdit() ? 'Edit task' : 'New task' }}
+    </h2>
+
+    <form [formGroup]="form" (ngSubmit)="save()" class="space-y-4" novalidate>
+      <div>
+        <label for="title" class="block text-sm font-medium mb-1">Title</label>
+        <input
+          id="title"
+          type="text"
+          formControlName="title"
+          class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500"
+          [class.border-red-500]="
+            form.controls.title.touched && form.controls.title.invalid
+          "
+        />
+      </div>
+
+      <div>
+        <label for="description" class="block text-sm font-medium mb-1"
+          >Description</label
+        >
+        <textarea
+          id="description"
+          rows="3"
+          formControlName="description"
+          class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
+        ></textarea>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label for="status" class="block text-sm font-medium mb-1"
+            >Status</label
+          >
+          <select
+            id="status"
+            formControlName="status"
+            class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500"
+          >
+            @for (status of statuses; track status) {
+              <option [value]="status">{{ status }}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label for="category" class="block text-sm font-medium mb-1"
+            >Category</label
+          >
+          <select
+            id="category"
+            formControlName="category"
+            class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500"
+          >
+            @for (category of categories; track category) {
+              <option [value]="category">{{ category }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      @if (error()) {
+        <p class="text-sm text-red-600" role="alert">{{ error() }}</p>
+      }
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button
+          type="button"
+          (click)="cancelled.emit()"
+          class="rounded-lg px-4 py-2 text-sm hover:bg-slate-100 dark:hover:bg-slate-800"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          class="rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm px-4 py-2"
+        >
+          {{ isEdit() ? 'Save changes' : 'Create task' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

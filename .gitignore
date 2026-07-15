@@ -1,0 +1,61 @@
+
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/settings.json
+!.vscode/tasks.json
+# IDE - VSCode
+# IDEs and editors
+# See https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
+# System Files
+# compiled output
+# dependencies
+# misc
+*.launch
+*.sublime-workspace
+.DS_Store
+.angular
+.c9/
+.classpath
+.claude
+.cursor/rules/nx-rules.mdc
+.github/instructions/nx.instructions.md
+.nx/cache
+.nx/migrate-runs
+.nx/polygraph
+.nx/self-healing
+.nx/workspace-data
+.project
+.settings/
+.vscode/*
+/.idea
+/.sass-cache
+/connect.lock
+/coverage
+/libpeerconnection.log
+/typings
+Thumbs.db
+dist
+node_modules
+npm-debug.log
+out-tsc
+test-output
+testem.log
+tmp
+yarn-error.log
+
+# e2e artifacts
+dist/.playwright
+test-output
+playwright-report
+
+# secrets and local databases
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+/data
+
+# Local handoff notes (not part of the submission)
+HANDOFF.md

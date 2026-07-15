@@ -1,0 +1,25 @@
+# Render blueprint for the API. The Angular dashboard deploys to Vercel
+# (see vercel.json); this hosts the NestJS backend as a Node web service.
+services:
+  - type: web
+    name: taskhive-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npx nx build api
+    startCommand: node dist/apps/api/main.js
+    healthCheckPath: /api/auth/me
+    envVars:
+      - key: NODE_VERSION
+        value: '20'
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 15m
+      # Set these in the Render dashboard after creating the service:
+      # DATABASE_URL  -> the Supabase pooler connection string
+      # CORS_ORIGIN   -> the deployed Vercel dashboard URL
+      # SEED_ON_BOOT  -> "true" for the first boot, then remove it
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false

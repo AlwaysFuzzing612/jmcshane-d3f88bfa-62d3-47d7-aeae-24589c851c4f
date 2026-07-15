@@ -1,0 +1,162 @@
+<div class="min-h-screen">
+  <header
+    class="surface sticky top-0 z-30 px-4 sm:px-6 py-3 flex items-center justify-between gap-3 rounded-none border-x-0 border-t-0"
+  >
+    <div class="flex items-center gap-3 min-w-0">
+      <span class="text-lg font-semibold tracking-tight">TaskHive</span>
+      @if (authStore.user(); as user) {
+        <span
+          class="hidden sm:inline text-xs text-slate-500 truncate"
+          data-testid="org-badge"
+        >
+          {{ user.organization.name }} · {{ user.role }}
+        </span>
+      }
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button
+        *appHasPermission="'task:create'"
+        type="button"
+        (click)="openCreate()"
+        data-testid="new-task"
+        class="rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm px-3 py-1.5"
+      >
+        New task
+      </button>
+      <button
+        *appHasPermission="'audit:read'"
+        type="button"
+        (click)="auditOpen.set(true)"
+        class="rounded-lg text-sm px-3 py-1.5 hover:bg-slate-100 dark:hover:bg-slate-800"
+      >
+        Audit log
+      </button>
+      <button
+        type="button"
+        (click)="theme.toggle()"
+        aria-label="Toggle theme"
+        class="rounded-lg text-sm px-2 py-1.5 hover:bg-slate-100 dark:hover:bg-slate-800"
+      >
+        {{ theme.theme() === 'dark' ? '☀' : '☾' }}
+      </button>
+      <button
+        type="button"
+        (click)="authStore.logout()"
+        class="rounded-lg text-sm px-3 py-1.5 hover:bg-slate-100 dark:hover:bg-slate-800"
+      >
+        Sign out
+      </button>
+    </div>
+  </header>
+
+  <main class="px-4 sm:px-6 py-5 max-w-7xl mx-auto space-y-5">
+    <div class="grid gap-4 lg:grid-cols-[1fr_18rem]">
+      <!-- Filters -->
+      <div class="surface rounded-xl p-4 flex flex-wrap items-end gap-3">
+        <div class="flex-1 min-w-[12rem]">
+          <label for="search" class="block text-xs font-medium mb-1"
+            >Search</label
+          >
+          <input
+            #searchInput
+            id="search"
+            type="text"
+            placeholder="Filter by title or description  ( / )"
+            (input)="onSearch($any($event.target).value)"
+            class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </div>
+        <div>
+          <label for="status-filter" class="block text-xs font-medium mb-1"
+            >Status</label
+          >
+          <select
+            id="status-filter"
+            (change)="onStatusFilter($any($event.target).value)"
+            class="rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500"
+          >
+            <option value="all">All</option>
+            @for (status of statuses; track status) {
+              <option [value]="status">{{ columnLabels[status] }}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label for="category-filter" class="block text-xs font-medium mb-1"
+            >Category</label
+          >
+          <select
+            id="category-filter"
+            (change)="onCategoryFilter($any($event.target).value)"
+            class="rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500"
+          >
+            <option value="all">All</option>
+            @for (category of categories; track category) {
+              <option [value]="category">{{ category }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <app-completion-chart [data]="tasksStore.completion()" />
+    </div>
+
+    @if (tasksStore.error(); as error) {
+      <p class="text-sm text-red-600" role="alert">{{ error }}</p>
+    }
+
+    <!-- Board columns -->
+    <div class="grid gap-4 md:grid-cols-3" cdkDropListGroup>
+      @for (column of tasksStore.columns(); track column.status) {
+        <section class="flex flex-col">
+          <div class="flex items-center justify-between mb-2 px-1">
+            <h2 class="text-sm font-semibold">
+              {{ columnLabels[column.status] }}
+            </h2>
+            <span
+              class="text-xs text-slate-400 rounded-full bg-slate-200 dark:bg-slate-800 px-2"
+            >
+              {{ column.tasks.length }}
+            </span>
+          </div>
+
+          <div
+            class="column-list flex-1 space-y-2 rounded-xl p-2 min-h-[8rem] bg-slate-200/40 dark:bg-slate-900/40"
+            cdkDropList
+            [cdkDropListData]="column.tasks"
+            (cdkDropListDropped)="onDrop($event, column.status)"
+            [attr.data-testid]="'column-' + column.status"
+          >
+            @for (task of column.tasks; track task.id) {
+              <app-task-card
+                cdkDrag
+                [cdkDragData]="task"
+                [task]="task"
+                (edit)="openEdit($event)"
+                (remove)="confirmDelete($event)"
+              />
+            } @empty {
+              <p class="text-xs text-slate-400 text-center py-6">
+                Nothing here
+              </p>
+            }
+          </div>
+        </section>
+      }
+    </div>
+  </main>
+</div>
+
+@if (dialogOpen()) {
+  <app-task-dialog
+    [task]="editing()"
+    [error]="tasksStore.error()"
+    (saved)="onDialogSaved($event)"
+    (cancelled)="closeDialog()"
+  />
+}
+
+@if (auditOpen()) {
+  <app-audit-log (closed)="auditOpen.set(false)" />
+}
